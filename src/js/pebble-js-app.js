@@ -1,26 +1,26 @@
 /*
   Looking at the source, eh?  Trying to figure out how this works?
   Well, I can't stop ya, might as well make it easier to read.
-  
+
   It's not too difficult, but if you have any questions, lemme know:
     email: robisodd@gmail.com
     reddit: robisodd
     pebbledev.slack.com: robisodd
   ... I'm sure you can sense a theme.
-  
-  
-  
-  
+
+
+
+
   Battery Code:
     https://github.com/stopsatgreen/modernwebbook/blob/master/Code%20Examples/Chapter%2006/battery-event.html
 
   Audio Code:
     http://stackoverflow.com/questions/879152/how-do-i-make-javascript-beep
- 
+
   Voice Code:
     http://responsivevoice.org/
-    
-    
+
+
     And, of course, the standard disclaimer:
 
         The MIT License (MIT)
@@ -51,7 +51,7 @@ var phonemode = 0;
 
 // Creating this function to be able to mute all console logs
 function logit(message) {
-  console.log(message);
+    console.log(message);
 }
 
 // http://stackoverflow.com/questions/1144783/replacing-all-occurrences-of-a-string-in-javascript
@@ -65,7 +65,7 @@ String.prototype.replaceAll = function(search, replacement) {
 // ------------------------------------------------------------------------------------------------------------------------------------------------ //
 //Source: https://code.responsivevoice.org/responsivevoice.src.js
 
-//1.4.5 came out, but I had to modify it slightly to work with older devices, 
+//1.4.5 came out, but I had to modify it slightly to work with older devices,
 // and I don't wanna test all my devices again with the new code.  :/
 
 /*
@@ -138,62 +138,70 @@ function(a){for(var c=0;c<a.length;c++)if(null!=a[c])return a[c];return null};a.
 // Phone Battery Reading
 // ------------------------------------------------------------------------------------------------------------------------------------------------ //
 function isNumeric(n) {
-  return !isNaN(parseFloat(n)) && isFinite(n);
+    return !isNaN(parseFloat(n)) && isFinite(n);
 }
 
 // Battery level has changed
-function chargeLevel (battery) {
-  logit("Battery Level: " + battery.level);
-  
-  var battery_level = 999;
-//   if(!isNumeric(battery.level))
-  battery_level = battery.level * 100;
-  if(!isNumeric(battery_level))  battery_level=999;
-  battery_level = parseInt(battery_level.toString(), 10);
-  var level = battery_level.toString();
-  if (battery_level<=99) { level = ("00"+level).slice(-3); }  // 0 pad
-  send_message('KEY_BATT', "L"+level[0]+level[1]+level[2]);
+function chargeLevel(battery) {
+    logit("Battery Level: " + battery.level);
+
+    var battery_level = 999;
+    //   if(!isNumeric(battery.level))
+    battery_level = battery.level * 100;
+    if (!isNumeric(battery_level)) battery_level = 999;
+    battery_level = parseInt(battery_level.toString(), 10);
+    var level = battery_level.toString();
+    if (battery_level <= 99) {
+        level = ("00" + level).slice(-3);
+    } // 0 pad
+    send_message('KEY_BATT', "L" + level[0] + level[1] + level[2]);
 }
 
 // Battery charge status has changed
-function chargeStatus (battery) {
-//  status = (battery.charging) ? 'Charging' : 'Discharging';
-//  howlong = (battery.charging) ? battery.dischargingTime : battery.chargingTime;
-//   if(battery.charging)
-//     logit("Battery is Charging.  Will be full in " + battery.chargingTime    + " seconds.");
-//   else
-//     logit("Battery Discharging.  Will be dead in " + battery.dischargingTime + " seconds.");
-  logit("Phone Battery is " + ((battery.charging) ? 'Charging' : 'Discharging'));
-  var charging_status = battery.charging ? 'Y' : 'N';
-  send_message('KEY_BATT', "C"+charging_status);
+function chargeStatus(battery) {
+    //  status = (battery.charging) ? 'Charging' : 'Discharging';
+    //  howlong = (battery.charging) ? battery.dischargingTime : battery.chargingTime;
+    //   if(battery.charging)
+    //     logit("Battery is Charging.  Will be full in " + battery.chargingTime    + " seconds.");
+    //   else
+    //     logit("Battery Discharging.  Will be dead in " + battery.dischargingTime + " seconds.");
+    logit("Phone Battery is " + ((battery.charging) ? 'Charging' : 'Discharging'));
+    var charging_status = battery.charging ? 'Y' : 'N';
+    send_message('KEY_BATT', "C" + charging_status);
 }
 
 
 // Battery Init
-function init (battery) {
-  // Listen for changes in charging status
-  battery.addEventListener('chargingchange', function () {chargeStatus(battery);}, false);
-  // Listen for changes in charge level
-  battery.addEventListener('levelchange', function () {chargeLevel(battery);}, false);
-  // Run both functions on page load
-  chargeLevel(battery);
-  chargeStatus(battery);
+function init(battery) {
+    // Listen for changes in charging status
+    battery.addEventListener('chargingchange', function() {
+        chargeStatus(battery);
+    }, false);
+    // Listen for changes in charge level
+    battery.addEventListener('levelchange', function() {
+        chargeLevel(battery);
+    }, false);
+    // Run both functions on page load
+    chargeLevel(battery);
+    chargeStatus(battery);
 }
 
 
-function batteryStatusFailure() { 
-  logit("Phone Battery function failed to successfully resolve the promise.  Yeah, decypher that.");
-} 
+function batteryStatusFailure() {
+    logit("Phone Battery function failed to successfully resolve the promise.  Yeah, decypher that.");
+}
 
 
 function init_battery() {
     // Test for old or new battery API
     if (navigator.battery) {
-      init(navigator.battery);
+        init(navigator.battery);
     } else if (navigator.getBattery) {
-      navigator.getBattery().then(function (newBattery){init(newBattery);}, batteryStatusFailure);
+        navigator.getBattery().then(function(newBattery) {
+            init(newBattery);
+        }, batteryStatusFailure);
     } else {
-      logit('No phone battery API.  Only works on newer Android releases');
+        logit('No phone battery API.  Only works on newer Android releases');
     }
 }
 
@@ -205,175 +213,204 @@ var daBeeps = true,
     beeping = false;
 
 function init_beeps() {
-  // This is loud and would be good to use as an alarm clock.  Like, set the alarm on the watch, but make your phone beep to wake up.
-  // Currently, it's good as a phone finder (though it doesn't seem to modify the volume settings, so good luck if your phone is on silent)
-  alarmSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU'+Array(1000).join(123));
-  alarmSound.loop = true;
-  alarmSound.volume = 1;
+    // This is loud and would be good to use as an alarm clock.  Like, set the alarm on the watch, but make your phone beep to wake up.
+    // Currently, it's good as a phone finder (though it doesn't seem to modify the volume settings, so good luck if your phone is on silent)
+    alarmSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU' + Array(1000).join(123));
+    alarmSound.loop = true;
+    alarmSound.volume = 1;
 
-  sonarSound = new Audio("data:audio/wav;base64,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qJrx4KOQjahZxWbcZgztj2c49nKmkId44S71j0c8eV9yDK6uPRzx5X18eDvjvQ6yKo9ZSS6l//8elePK/Lf//IInrOF/FvDoADYAGBMGb7FtErm5MXMlmPAJQVgWta7Zx2go+8xJ0UiCb8LHHdftWyLJE0QIAIsI+UbXu67dZMjmgDGCGl1H+vpF4NSDckSIkk7Vd+sxEhBQMRU8j/12UIRhzSaUdQ+rQU5kGeFxm+hb1oh6pWWmv3uvmReDl0UnvtapVaIzo1jZbf/pD6ElLqSX+rUmOQNpJFa/r+sa4e/pBlAABoAAAAA3CUgShLdGIxsY7AUABPRrgCABdDuQ5GC7DqPQCgbbJUAoRSUj+NIEig0YfyWUho1VBBBA//uQZB4ABZx5zfMakeAAAAmwAAAAF5F3P0w9GtAAACfAAAAAwLhMDmAYWMgVEG1U0FIGCBgXBXAtfMH10000EEEEEECUBYln03TTTdNBDZopopYvrTTdNa325mImNg3TTPV9q3pmY0xoO6bv3r00y+IDGid/9aaaZTGMuj9mpu9Mpio1dXrr5HERTZSmqU36A3CumzN/9Robv/Xx4v9ijkSRSNLQhAWumap82WRSBUqXStV/YcS+XVLnSS+WLDroqArFkMEsAS+eWmrUzrO0oEmE40RlMZ5+ODIkAyKAGUwZ3mVKmcamcJnMW26MRPgUw6j+LkhyHGVGYjSUUKNpuJUQoOIAyDvEyG8S5yfK6dhZc0Tx1KI/gviKL6qvvFs1+bWtaz58uUNnryq6kt5RzOCkPWlVqVX2a/EEBUdU1KrXLf40GoiiFXK///qpoiDXrOgqDR38JB0bw7SoL+ZB9o1RCkQjQ2CBYZKd/+VJxZRRZlqSkKiws0WFxUyCwsKiMy7hUVFhIaCrNQsKkTIsLivwKKigsj8XYlwt/WKi2N4d//uQRCSAAjURNIHpMZBGYiaQPSYyAAABLAAAAAAAACWAAAAApUF/Mg+0aohSIRobBAsMlO//Kk4soosy1JSFRYWaLC4qZBYWFRGZdwqKiwkNBVmoWFSJkWFxX4FFRQWR+LsS4W/rFRb/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VEFHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAU291bmRib3kuZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjAwNGh0dHA6Ly93d3cuc291bmRib3kuZGUAAAAAAAAAACU=");
-  sonarSound.loop = true;
-  sonarSound.volume = 1;
+    sonarSound = new Audio("data:audio/wav;base64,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qJrx4KOQjahZxWbcZgztj2c49nKmkId44S71j0c8eV9yDK6uPRzx5X18eDvjvQ6yKo9ZSS6l//8elePK/Lf//IInrOF/FvDoADYAGBMGb7FtErm5MXMlmPAJQVgWta7Zx2go+8xJ0UiCb8LHHdftWyLJE0QIAIsI+UbXu67dZMjmgDGCGl1H+vpF4NSDckSIkk7Vd+sxEhBQMRU8j/12UIRhzSaUdQ+rQU5kGeFxm+hb1oh6pWWmv3uvmReDl0UnvtapVaIzo1jZbf/pD6ElLqSX+rUmOQNpJFa/r+sa4e/pBlAABoAAAAA3CUgShLdGIxsY7AUABPRrgCABdDuQ5GC7DqPQCgbbJUAoRSUj+NIEig0YfyWUho1VBBBA//uQZB4ABZx5zfMakeAAAAmwAAAAF5F3P0w9GtAAACfAAAAAwLhMDmAYWMgVEG1U0FIGCBgXBXAtfMH10000EEEEEECUBYln03TTTdNBDZopopYvrTTdNa325mImNg3TTPV9q3pmY0xoO6bv3r00y+IDGid/9aaaZTGMuj9mpu9Mpio1dXrr5HERTZSmqU36A3CumzN/9Robv/Xx4v9ijkSRSNLQhAWumap82WRSBUqXStV/YcS+XVLnSS+WLDroqArFkMEsAS+eWmrUzrO0oEmE40RlMZ5+ODIkAyKAGUwZ3mVKmcamcJnMW26MRPgUw6j+LkhyHGVGYjSUUKNpuJUQoOIAyDvEyG8S5yfK6dhZc0Tx1KI/gviKL6qvvFs1+bWtaz58uUNnryq6kt5RzOCkPWlVqVX2a/EEBUdU1KrXLf40GoiiFXK///qpoiDXrOgqDR38JB0bw7SoL+ZB9o1RCkQjQ2CBYZKd/+VJxZRRZlqSkKiws0WFxUyCwsKiMy7hUVFhIaCrNQsKkTIsLivwKKigsj8XYlwt/WKi2N4d//uQRCSAAjURNIHpMZBGYiaQPSYyAAABLAAAAAAAACWAAAAApUF/Mg+0aohSIRobBAsMlO//Kk4soosy1JSFRYWaLC4qZBYWFRGZdwqKiwkNBVmoWFSJkWFxX4FFRQWR+LsS4W/rFRb/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VEFHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAU291bmRib3kuZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjAwNGh0dHA6Ly93d3cuc291bmRib3kuZGUAAAAAAAAAACU=");
+    sonarSound.loop = true;
+    sonarSound.volume = 1;
 }
 
 function stop_beeps() {
-  alarmSound.loop = false;
-  alarmSound.pause();
-  sonarSound.loop = false;
-  sonarSound.pause();
-  
-  beeping = false;
+    alarmSound.loop = false;
+    alarmSound.pause();
+    sonarSound.loop = false;
+    sonarSound.pause();
+
+    beeping = false;
 }
 
 function beep1() {
-  stop_beeps();
-  sonarSound.loop = true;
-  sonarSound.play();
+    stop_beeps();
+    sonarSound.loop = true;
+    sonarSound.play();
 }
 
 function beep_loop() {
-//  alarmSound.loop = !alarmSound.loop;
-  daBeeps = !daBeeps;
-  if(daBeeps || !beeping) {
-    alarmSound.loop = false;
-    //alarmSound.pause();
-    if(beeping)
-      looper = setTimeout(function() {beep_loop();}, 400);
-  } else {
-    alarmSound.loop = true;
-    alarmSound.play();
-    looper = setTimeout(function() {beep_loop();}, 400);
-  }
+    //  alarmSound.loop = !alarmSound.loop;
+    daBeeps = !daBeeps;
+    if (daBeeps || !beeping) {
+        alarmSound.loop = false;
+        //alarmSound.pause();
+        if (beeping)
+            looper = setTimeout(function() {
+                beep_loop();
+            }, 400);
+    } else {
+        alarmSound.loop = true;
+        alarmSound.play();
+        looper = setTimeout(function() {
+            beep_loop();
+        }, 400);
+    }
 }
 
 function beep2() {
-  stop_beeps();
-  daBeeps = true;
-  beeping = true;
-  beep_loop();
+    stop_beeps();
+    daBeeps = true;
+    beeping = true;
+    beep_loop();
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------ //
 // Pebble Event Listeners and Phone Communication
 // ------------------------------------------------------------------------------------------------------------------------------------------------ //
 function show_toast() {
-  Pebble.showToast("Welcome to Voice Relay for Pebble!");  // Nice little message on the phone.  Idn't dat special.
+    Pebble.showToast("Welcome to Voice Relay for Pebble!"); // Nice little message on the phone.  Idn't dat special.
 }
 
 Pebble.addEventListener('ready', function(e) {
-  logit('PebbleKit JS Ready!');
-  //logit('Pebble Account Token: ' + Pebble.getAccountToken());  // Specific User, on any watch
-  //logit('Pebble Watch   Token: ' + Pebble.getWatchToken());    // Specific Watch for any user
-  var userAgent = (navigator.userAgent || "[invalid userAgent]");
-  logit('userAgent = ' + userAgent);
-  
-  // UserAgents of devices I had lying around I could test this with:
-  //  ASUS MeMO Pad Tablet = Mozilla/5.0 (Linux; U; Android 4.2.2; en-us; ME302C Build/JDQ39) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Safari/534.30
-  //                         Speech Init Crashes it, Battery not working, Toast works, ALARM beep does nothing but SONAR beep works (weird)
-  //                         Fixed Speech init.  Talks, but cuts off now.
-  //                         Fixed cutting off.  Talking works properly now.
-  //        Nexus 7 Tablet = Mozilla/5.0 (Linux; Android 5.1.1; Nexus 7 Build/LMY47V) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/40.0.0.0 Safari/537.36
-  //                         Everything Works: Speech, Battery, Toast, Alarm and Sonar
-  //           Galaxy S4's = Mozilla/5.0 (Linux; Android 5.0.1; SAMSUNG-SGH-I337 Build/LRX22C; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/45.0.2454.87 Mobile Safari/537.36
-  //                         Speech Works, Battery Works, Toast works, ALARM and SONAR beeps work
-  //           Galaxy S3's = Mozilla/5.0 (Linux; Android 4.4.2; SPH-L710 Build/KOT49H) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/30.0.0.0 Mobile Safari/537.36
-  //                         Speech works, Battery doesn't work, Toast works, ALARM and SONAR do nothing
-  //      iPhone 5 (A1428) = Ejecta/1.4 (iPhone5,1; OS 9.2.1)
-  //                         Nothing Works.  poopy.
+    logit('PebbleKit JS Ready!');
+    //logit('Pebble Account Token: ' + Pebble.getAccountToken());  // Specific User, on any watch
+    //logit('Pebble Watch   Token: ' + Pebble.getWatchToken());    // Specific Watch for any user
+    var userAgent = (navigator.userAgent || "[invalid userAgent]");
+    logit('userAgent = ' + userAgent);
 
-  var regExp = /\(([^)]+)\)/;
-  var phonetype = regExp.exec(userAgent)[1] + '; ';  // Extract content inside first parantheses from useragent
-  logit("PhoneType = " + phonetype);
-  // Remove Useragent Fluff
-  phonetype = phonetype.replace('; N; ','; ');
-  phonetype = phonetype.replace('; U; ','; ');
-  phonetype = phonetype.replace('; I; ','; ');
-  phonetype = phonetype.replace('wv; ','');
-  phonetype = phonetype.replace('Linux; ','');
-  phonetype = phonetype.replace('Build/','Build:');
-  phonetype = phonetype.replaceAll('; ','\n');
-  phonetype = phonetype.replaceAll(';','\n');
-  //phonetype = phonetype.split(";").join("\n");
-  logit("PhoneType Cleaned Up = \n" + phonetype);
-  
-  // First character tells C code what to do.  (the C code strips the first character out)
-  // I mean, sure, I coulda bundled multiple variables in the message, but meh.
-  if(navigator.userAgent.indexOf('[invalid userAgent]') >= 0) {
-    Pebble.sendAppMessage({'KEY_SYS':"CCannot Detect Phone Type"});
-    show_toast();
-    init_beeps();
-    init_battery();
-  } else if(navigator.userAgent.indexOf('Ejecta') >= 0) {
-    logit('This program only works on Android phones');
-    Pebble.sendAppMessage({'KEY_SYS':"Sorry, this program doesn't support Apple:\n\n" + phonetype});
-  } else if(navigator.userAgent.indexOf('Chrome/30') >= 0) {
-    Pebble.sendAppMessage({'KEY_SYS':"XDetected\n------------\n" + phonetype});
-    show_toast();
-    init_battery();
-  } else if(navigator.userAgent.indexOf('Chrome/33') >= 0) {
-    Pebble.sendAppMessage({'KEY_SYS':"XDetected\n------------\n" + phonetype});
-    show_toast();
-    init_battery();
-  } else {
-    Pebble.sendAppMessage({'KEY_SYS':"CDetected\n------------\n" + phonetype});
-    show_toast();
-    init_beeps();
-    init_battery();
-  }
+    // UserAgents of devices I had lying around I could test this with:
+    //  ASUS MeMO Pad Tablet = Mozilla/5.0 (Linux; U; Android 4.2.2; en-us; ME302C Build/JDQ39) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Safari/534.30
+    //                         Speech Init Crashes it, Battery not working, Toast works, ALARM beep does nothing but SONAR beep works (weird)
+    //                         Fixed Speech init.  Talks, but cuts off now.
+    //                         Fixed cutting off.  Talking works properly now.
+    //        Nexus 7 Tablet = Mozilla/5.0 (Linux; Android 5.1.1; Nexus 7 Build/LMY47V) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/40.0.0.0 Safari/537.36
+    //                         Everything Works: Speech, Battery, Toast, Alarm and Sonar
+    //           Galaxy S4's = Mozilla/5.0 (Linux; Android 5.0.1; SAMSUNG-SGH-I337 Build/LRX22C; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/45.0.2454.87 Mobile Safari/537.36
+    //                         Speech Works, Battery Works, Toast works, ALARM and SONAR beeps work
+    //           Galaxy S3's = Mozilla/5.0 (Linux; Android 4.4.2; SPH-L710 Build/KOT49H) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/30.0.0.0 Mobile Safari/537.36
+    //                         Speech works, Battery doesn't work, Toast works, ALARM and SONAR do nothing
+    //      iPhone 5 (A1428) = Ejecta/1.4 (iPhone5,1; OS 9.2.1)
+    //                         Nothing Works.  poopy.
+
+    var regExp = /\(([^)]+)\)/;
+    var phonetype = regExp.exec(userAgent)[1] + '; '; // Extract content inside first parantheses from useragent
+    logit("PhoneType = " + phonetype);
+    // Remove Useragent Fluff
+    phonetype = phonetype.replace('; N; ', '; ');
+    phonetype = phonetype.replace('; U; ', '; ');
+    phonetype = phonetype.replace('; I; ', '; ');
+    phonetype = phonetype.replace('wv; ', '');
+    phonetype = phonetype.replace('Linux; ', '');
+    phonetype = phonetype.replace('Build/', 'Build:');
+    phonetype = phonetype.replaceAll('; ', '\n');
+    phonetype = phonetype.replaceAll(';', '\n');
+    //phonetype = phonetype.split(";").join("\n");
+    logit("PhoneType Cleaned Up = \n" + phonetype);
+
+    // First character tells C code what to do.  (the C code strips the first character out)
+    // I mean, sure, I coulda bundled multiple variables in the message, but meh.
+    if (navigator.userAgent.indexOf('[invalid userAgent]') >= 0) {
+        Pebble.sendAppMessage({
+            'KEY_SYS': "CCannot Detect Phone Type"
+        });
+        show_toast();
+        init_beeps();
+        init_battery();
+    } else if (navigator.userAgent.indexOf('Ejecta') >= 0) {
+        logit('This program only works on Android phones');
+        Pebble.sendAppMessage({
+            'KEY_SYS': "Sorry, this program doesn't support Apple:\n\n" + phonetype
+        });
+    } else if (navigator.userAgent.indexOf('Chrome/30') >= 0) {
+        Pebble.sendAppMessage({
+            'KEY_SYS': "XDetected\n------------\n" + phonetype
+        });
+        show_toast();
+        init_battery();
+    } else if (navigator.userAgent.indexOf('Chrome/33') >= 0) {
+        Pebble.sendAppMessage({
+            'KEY_SYS': "XDetected\n------------\n" + phonetype
+        });
+        show_toast();
+        init_battery();
+    } else {
+        Pebble.sendAppMessage({
+            'KEY_SYS': "CDetected\n------------\n" + phonetype
+        });
+        show_toast();
+        init_beeps();
+        init_battery();
+    }
 });
 
 
 function send_message(thekind, text) {
-  var dict;
-  // Yeah, this is dumb.  I should fix it...  someday...
-       if(thekind=='KEY_SYS')  dict = {'KEY_SYS':text};
-  else if(thekind=='KEY_BATT') dict = {"KEY_BATT":text};
-  else if(thekind=='KEY_ERR')  dict = {"KEY_ERR":text};
-  else                         dict = {"KEY_ERR":text};
+    var dict;
+    // Yeah, this is dumb.  I should fix it...  someday...
+    if (thekind == 'KEY_SYS') dict = {
+        'KEY_SYS': text
+    };
+    else if (thekind == 'KEY_BATT') dict = {
+        "KEY_BATT": text
+    };
+    else if (thekind == 'KEY_ERR') dict = {
+        "KEY_ERR": text
+    };
+    else dict = {
+        "KEY_ERR": text
+    };
 
-  Pebble.sendAppMessage(dict,
-                        function(e) {/*logit('TEXT successfully sent! ');*/},
-                        function(e) {logit('TEXT  failed  to  send: ' + e.error.message);}
-                       );
+    Pebble.sendAppMessage(dict,
+        function(e) {
+            /*logit('TEXT successfully sent! ');*/ },
+        function(e) {
+            logit('TEXT  failed  to  send: ' + e.error.message);
+        }
+    );
 }
 
 
 Pebble.addEventListener("appmessage",
-                        function(e) {
-                          //logit('App Message Payload: ' + JSON.stringify(e.payload));
-                          
-                          if (e.payload.KEY_BEEP) {
-                            if(e.payload.KEY_BEEP == "sonar pulses") {
-                              logit("Start Sonar in JS");
-                              beep1();
-                            } else if(e.payload.KEY_BEEP == "annoying alarm") {
-                              logit("Start alarm in JS");
-                              beep2();
-                            } else if(e.payload.KEY_BEEP == "beep stop") {
-                              logit("Stop beeps in JS");
-                              stop_beeps();
-                            }
-                          }
-                          
-                          if(e.payload.KEY_SPEAK) {
-                            var thetext = e.payload.KEY_SPEAK;
-                            logit('Speaking: "' + thetext + '" Pitch: (' + currentPitch + ') speed: (' + currentSpeed + ") voice: (" + currentVoice + ")");
-                            responsiveVoice.speak(thetext, currentVoice, {volume: 1, pitch: currentPitch, rate: currentSpeed});
-                          }
-                          
-                          if(e.payload.KEY_VOICES) {
-                            currentVoice = e.payload.KEY_VOICES;
-                            logit('Setting voice to: "' + currentVoice + '"');
-                          }
-                          
-                          if(e.payload.KEY_PITCH) {
-                            currentPitch = parseInt(e.payload.KEY_PITCH);
-                            logit('Setting pitch to : "' + currentPitch + '"');
-                          }
-                          
-                          if(e.payload.KEY_SPEED) {
-                            currentSpeed = parseInt(e.payload.KEY_SPEED);
-                            logit('Setting speed to : "' + currentSpeed + '"');
-                          }
-                        }
-                       );
+    function(e) {
+        //logit('App Message Payload: ' + JSON.stringify(e.payload));
+
+        if (e.payload.KEY_BEEP) {
+            if (e.payload.KEY_BEEP == "sonar pulses") {
+                logit("Start Sonar in JS");
+                beep1();
+            } else if (e.payload.KEY_BEEP == "annoying alarm") {
+                logit("Start alarm in JS");
+                beep2();
+            } else if (e.payload.KEY_BEEP == "beep stop") {
+                logit("Stop beeps in JS");
+                stop_beeps();
+            }
+        }
+
+        if (e.payload.KEY_SPEAK) {
+            var thetext = e.payload.KEY_SPEAK;
+            logit('Speaking: "' + thetext + '" Pitch: (' + currentPitch + ') speed: (' + currentSpeed + ") voice: (" + currentVoice + ")");
+            responsiveVoice.speak(thetext, currentVoice, {
+                volume: 1,
+                pitch: currentPitch,
+                rate: currentSpeed
+            });
+        }
+
+        if (e.payload.KEY_VOICES) {
+            currentVoice = e.payload.KEY_VOICES;
+            logit('Setting voice to: "' + currentVoice + '"');
+        }
+
+        if (e.payload.KEY_PITCH) {
+            currentPitch = parseInt(e.payload.KEY_PITCH);
+            logit('Setting pitch to : "' + currentPitch + '"');
+        }
+
+        if (e.payload.KEY_SPEED) {
+            currentSpeed = parseInt(e.payload.KEY_SPEED);
+            logit('Setting speed to : "' + currentSpeed + '"');
+        }
+    }
+);
